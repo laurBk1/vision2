@@ -491,7 +491,7 @@ const Hero = () => {
           {/* LEFT */}
           <div className="h-left h-left-anim">
             <h1 className="h-heading h-heading-mobile">
-              Vrei mai multă vizibilitate pentru afacerea ta?
+            Vrei mai multe vânzări pentru afacerea ta?
             </h1>
             <span className="h-heading-accent h-heading-accent-mobile">
               <span style={{color:'#38BDF8'}}>Video marketingul</span>
