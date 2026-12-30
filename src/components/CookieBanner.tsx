@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { ChevronDown, ChevronUp, Shield } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 
@@ -40,7 +40,7 @@ function disableAllAnalytics() {
   if (typeof window.clarity === 'function') window.clarity('consent', false);
 }
 
-// Animația care atrage atenția (rotire + pulsare luminoasă) și apariția bannerului
+// Animația care atrage atenția (rotire + pulsare luminoasă), apariția bannerului și trigger-ul subtil la scroll
 const BANNER_STYLES = `
   @keyframes cookieSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
   @keyframes cookieGlow {
@@ -52,17 +52,41 @@ const BANNER_STYLES = `
     to   { opacity: 1; transform: translateY(0); }
   }
   @keyframes cookieFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes cookieNudge {
+    0%, 100% { transform: translateX(0); }
+    20%      { transform: translateX(-5px); }
+    45%      { transform: translateX(5px); }
+    70%      { transform: translateX(-3px); }
+    88%      { transform: translateX(2px); }
+  }
   .cookie-banner-anim { animation: cookieSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
   .cookie-overlay-anim { animation: cookieFade 0.4s ease both; }
   .cookie-icon-anim { animation: cookieSpin 1.8s ease-in-out 2, cookieGlow 1.2s ease-in-out 3; }
+
+  .cookie-nudge-card {
+    animation: cookieNudge 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    border-color: rgba(248, 113, 113, 0.65) !important;
+    box-shadow:
+      0 0 0 1px rgba(248, 113, 113, 0.35),
+      0 0 26px -4px rgba(239, 68, 68, 0.45),
+      0 25px 50px -12px rgba(0, 0, 0, 0.75) !important;
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .cookie-banner-anim, .cookie-overlay-anim, .cookie-icon-anim { animation: none; }
+    .cookie-banner-anim, .cookie-overlay-anim, .cookie-icon-anim, .cookie-nudge-card { animation: none; }
   }
 `;
 
 const CookieBanner = () => {
   const [visible, setVisible] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
+  const [scrollAlert, setScrollAlert] = useState(false);
+  const [nudgeKey, setNudgeKey] = useState(0);
+
+  const alertTimeoutRef = useRef<number | null>(null);
+  const lastTriggerRef = useRef<number>(0);
+  const touchStartYRef = useRef<number | null>(null);
+
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -82,14 +106,68 @@ const CookieBanner = () => {
     }
   }, [location.pathname]);
 
-  // Blochează scroll-ul cât timp bannerul este afișat
+  const triggerScrollAlert = useCallback(() => {
+    const now = Date.now();
+    if (now - lastTriggerRef.current > 240) {
+      lastTriggerRef.current = now;
+      setNudgeKey((k) => k + 1);
+    }
+    setScrollAlert(true);
+
+    if (alertTimeoutRef.current !== null) {
+      window.clearTimeout(alertTimeoutRef.current);
+    }
+    alertTimeoutRef.current = window.setTimeout(() => {
+      setScrollAlert(false);
+      alertTimeoutRef.current = null;
+    }, 650);
+  }, []);
+
+  // Blochează scroll-ul cât timp bannerul este afișat și declanșează avertizarea subtilă la încercarea de scroll
   useEffect(() => {
     if (!visible) return;
+
+    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = '';
+
+    const onWheel = () => triggerScrollAlert();
+
+    const onTouchStart = (e: TouchEvent) => {
+      touchStartYRef.current = e.touches[0]?.clientY ?? null;
     };
-  }, [visible]);
+
+    const onTouchMove = (e: TouchEvent) => {
+      const startY = touchStartYRef.current;
+      const currentY = e.touches[0]?.clientY;
+      if (startY !== null && typeof currentY === 'number' && Math.abs(currentY - startY) > 10) {
+        triggerScrollAlert();
+      }
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      const scrollKeys = ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '];
+      if (scrollKeys.includes(e.key)) {
+        triggerScrollAlert();
+      }
+    };
+
+    window.addEventListener('wheel', onWheel, { passive: true });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('keydown', onKeyDown);
+      if (alertTimeoutRef.current !== null) {
+        window.clearTimeout(alertTimeoutRef.current);
+        alertTimeoutRef.current = null;
+      }
+    };
+  }, [visible, triggerScrollAlert]);
 
   const handleAccept = () => {
     localStorage.setItem(COOKIE_CONSENT_KEY, 'accepted');
@@ -127,8 +205,9 @@ const CookieBanner = () => {
 
       <div className="fixed inset-x-0 bottom-4 sm:bottom-6 z-[99999] flex justify-center px-3 sm:px-6 pointer-events-none">
         <aside
+          key={scrollAlert ? `nudge-${nudgeKey}` : 'idle'}
           aria-label="Preferințe cookies"
-          className="cookie-banner-anim pointer-events-auto w-full max-w-[420px] sm:w-[440px] sm:max-w-[460px] bg-cinema-elevated border border-white/15 text-white shadow-2xl rounded-frame max-h-[85vh] overflow-y-auto"
+          className={`cookie-banner-anim ${scrollAlert ? 'cookie-nudge-card' : ''} pointer-events-auto w-full max-w-[420px] sm:w-[440px] sm:max-w-[460px] bg-cinema-elevated border border-white/15 text-white shadow-2xl rounded-frame max-h-[85vh] overflow-y-auto transition-colors duration-200`}
         >
           <div className="p-4 sm:p-6">
             <div className="flex items-start gap-3 min-w-0">
