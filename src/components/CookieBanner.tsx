@@ -48,12 +48,12 @@ const BANNER_STYLES = `
     50%      { box-shadow: 0 0 18px 6px rgba(245,158,11,0.8); }
   }
   @keyframes cookieSlideUp {
-    from { opacity: 0; transform: translateY(30px); }
+    from { opacity: 0; transform: translateY(24px); }
     to   { opacity: 1; transform: translateY(0); }
   }
   @keyframes cookieFade { from { opacity: 0; } to { opacity: 1; } }
-  .cookie-banner-anim { animation: cookieSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
-  .cookie-overlay-anim { animation: cookieFade 0.4s ease both; }
+  .cookie-banner-anim { animation: cookieSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .cookie-overlay-anim { animation: cookieFade 0.35s ease both; }
   .cookie-icon-anim { animation: cookieSpin 1.8s ease-in-out 2, cookieGlow 1.2s ease-in-out 3; }
   @media (prefers-reduced-motion: reduce) {
     .cookie-banner-anim, .cookie-overlay-anim, .cookie-icon-anim { animation: none; }
@@ -129,23 +129,25 @@ const CookieBanner = () => {
       <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 pointer-events-none">
         <aside
           aria-label="Preferințe cookies"
-          className="cookie-banner-anim pointer-events-auto w-full max-w-[420px] sm:max-w-[540px] max-h-full overflow-y-auto bg-cinema-elevated border border-white/15 text-white shadow-2xl rounded-frame p-6 sm:p-9 text-center"
+          className="cookie-banner-anim pointer-events-auto w-full max-w-[340px] sm:max-w-[420px] max-h-[90vh] overflow-y-auto bg-cinema-elevated border border-white/15 text-white shadow-2xl rounded-frame p-5 sm:p-6 text-center"
         >
-          <span className="cookie-icon-anim inline-flex rounded-full p-3 bg-brand-amber/10 border border-brand-amber/30">
-            <Shield className="h-7 w-7 text-brand-amber" />
+          <span className="cookie-icon-anim inline-flex rounded-full p-2 bg-brand-amber/10 border border-brand-amber/30">
+            <Shield className="h-5 w-5 text-brand-amber" />
           </span>
-          <h2 className="font-display text-[22px] sm:text-2xl font-bold text-white mt-4 mb-2.5">
+
+          <h2 className="font-display text-lg sm:text-[19px] font-bold text-white mt-2.5 mb-1.5">
             Confidențialitate &amp; Cookies
           </h2>
-          <p className="text-[#C5CAD4] text-[15px] sm:text-base leading-relaxed">
+
+          <p className="text-[#C5CAD4] text-[13px] sm:text-sm leading-snug">
             Folosim cookie-uri esențiale și, cu acordul tău, cookie-uri de analiză (Google Analytics și Microsoft Clarity).
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 mt-3 text-sm">
+          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 mt-2.5 text-xs">
             <button
               type="button"
               onClick={handlePrivacyClick}
-              className="text-white/90 hover:text-white underline underline-offset-2 py-1"
+              className="text-white/85 hover:text-white underline underline-offset-2 py-0.5"
             >
               Politica de confidențialitate
             </button>
@@ -154,32 +156,32 @@ const CookieBanner = () => {
               type="button"
               onClick={() => setShowDetails((v) => !v)}
               aria-expanded={showDetails}
-              className="inline-flex items-center gap-1 text-white/90 hover:text-white underline underline-offset-2 py-1"
+              className="inline-flex items-center gap-0.5 text-white/85 hover:text-white underline underline-offset-2 py-0.5"
             >
               <span>{showDetails ? 'Ascunde detalii' : 'Detalii'}</span>
               {showDetails ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
             </button>
           </div>
 
-          <div className="flex flex-col-reverse sm:flex-row gap-2.5 mt-5">
+          <div className="flex flex-row gap-2 mt-4">
             <button
               type="button"
               onClick={handleDecline}
-              className="sm:flex-1 bg-transparent hover:bg-white/10 text-white border border-white/20 font-medium py-3.5 px-5 rounded-editorial text-[15px] transition-colors"
+              className="flex-1 bg-transparent hover:bg-white/10 text-white border border-white/20 font-medium py-2.5 px-3 rounded-editorial text-[13px] sm:text-sm transition-colors"
             >
               Doar esențiale
             </button>
             <button
               type="button"
               onClick={handleAccept}
-              className="sm:flex-1 bg-brand-btn hover:bg-brand-blueHover text-white font-semibold py-3.5 px-5 rounded-editorial text-[15px] transition-colors"
+              className="flex-1 bg-brand-btn hover:bg-brand-blueHover text-white font-semibold py-2.5 px-3 rounded-editorial text-[13px] sm:text-sm transition-colors"
             >
               Accept toate
             </button>
           </div>
 
           {showDetails && (
-            <div className="mt-5 text-left bg-cinema border border-white/10 rounded-editorial p-4 space-y-3 text-[13px] leading-relaxed text-[#B4BAC6]">
+            <div className="mt-3.5 text-left bg-cinema border border-white/10 rounded-editorial p-3 space-y-2 text-[12px] leading-snug text-[#B4BAC6]">
               <div>
                 <p className="text-white font-medium mb-0.5">Cookie-uri strict necesare — Mereu active</p>
                 <p>Necesare pentru funcționarea de bază a site-ului. Nu pot fi dezactivate.</p>
