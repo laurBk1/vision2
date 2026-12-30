@@ -4,8 +4,8 @@
   "description": "Servicii profesionale de editare video pentru TikTok, Instagram Reels, YouTube Shorts și alte platforme sociale",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#7c3aed",
+  "background_color": "#08090C",
+  "theme_color": "#08090C",
   "orientation": "any",
   "icons": [
     {

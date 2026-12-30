@@ -241,39 +241,39 @@ const Privacy = () => {
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: copyProtectionStyle }} />
-      <section className="no-copy pt-36 md:pt-40 pb-20 bg-gray-50 min-h-screen">
+      <section className="no-copy pt-[124px] md:pt-[144px] pb-24 bg-paper text-ink min-h-screen">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">
+        <div className="pb-10 border-b border-paper-line mb-12">
+          <p className="eyebrow-light mb-3 flex items-center gap-2">
+            <span className="w-5 h-[2px] bg-brand-blue" />
+            <span>GDPR &amp; Cookies</span>
+          </p>
+          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-ink mb-4">
             Politică de confidențialitate și protecția datelor (GDPR)
           </h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+          <p className="text-base md:text-lg text-ink-muted max-w-3xl leading-relaxed">
             La VisionEdit România luăm confidențialitatea datelor tale în serios. Află cum colectăm, utilizăm și protejăm informațiile tale, în deplină conformitate cu GDPR.
           </p>
         </div>
 
-        <div className="bg-white rounded-xl p-8 shadow-lg mb-12 border-l-6 border-blue-600">
-          <div className="flex items-center space-x-4 mb-6">
-            <div className="bg-blue-100 rounded-lg p-3 flex-shrink-0">
-              <Shield className="h-6 w-6 text-blue-600" />
-            </div>
-            <h3 className="text-2xl font-bold text-gray-900">
+        <div className="bg-paper-card rounded-frame p-7 md:p-8 border border-paper-line border-l-2 border-l-brand-blue mb-10">
+          <div className="flex items-center gap-3 mb-4">
+            <Shield className="h-5 w-5 text-brand-blue shrink-0" />
+            <h3 className="font-display text-xl font-bold text-ink">
               Protecția datelor personale
             </h3>
           </div>
-          <p className="text-gray-700 leading-relaxed">
+          <p className="text-sm md:text-[15px] text-ink-muted leading-relaxed">
             VisionEdit România se angajează să protejeze confidențialitatea și securitatea datelor tale personale, în conformitate cu Regulamentul General privind Protecția Datelor (GDPR) (UE) 2016/679 și legislația românească aplicabilă. Această politică îți explică clar ce date colectăm, de ce le colectăm și cum le protejăm.
           </p>
         </div>
 
-        <div className="space-y-8">
+        <div className="divide-y divide-paper-line border-y border-paper-line">
           {sections.map((section, index) => (
-            <div key={index} className="bg-white rounded-xl p-8 shadow-lg hover:shadow-xl transition-shadow duration-300">
-              <div className="flex items-start space-x-4 mb-6">
-                <div className="bg-blue-100 rounded-lg p-3 flex-shrink-0">
-                  <section.icon className="h-6 w-6 text-blue-600" />
-                </div>
-                <h3 className="text-xl font-semibold text-gray-900">
+            <div key={index} className="py-8">
+              <div className="flex items-start gap-3 mb-4">
+                <section.icon className="h-5 w-5 text-brand-blue mt-1 shrink-0" />
+                <h3 className="font-display text-xl font-bold text-ink">
                   {section.title}
                 </h3>
               </div>
@@ -344,26 +344,28 @@ const Privacy = () => {
           ))}
         </div>
 
-        <div className="mt-16 bg-gradient-to-r from-slate-900 via-blue-900 to-slate-900 rounded-2xl p-8 lg:p-12 text-white">
-          <div className="text-center">
-            <h3 className="text-2xl lg:text-3xl font-bold mb-6">Ai întrebări despre protecția datelor?</h3>
-            <p className="text-gray-300 text-lg mb-8 max-w-2xl mx-auto">
-              Pentru orice întrebări legate de protecția datelor personale sau pentru exercitarea drepturilor tale GDPR, 
-              nu ezita să ne contactezi.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a 
+        <div className="mt-14 bg-cinema rounded-frame p-8 lg:p-10 text-white">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="max-w-xl">
+              <h3 className="font-display text-2xl font-bold mb-2">Ai întrebări despre protecția datelor?</h3>
+              <p className="text-[#B4BAC6] text-sm md:text-base leading-relaxed">
+                Pentru orice întrebări legate de protecția datelor personale sau pentru exercitarea drepturilor tale GDPR,
+                nu ezita să ne contactezi.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3 shrink-0">
+              <a
                 href="mailto:contact@visionedit.ro"
-                className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-lg font-bold text-lg transition-colors duration-200 flex items-center justify-center space-x-2"
+                className="bg-brand-btn hover:bg-brand-blueHover text-white px-5 py-3 rounded-editorial font-semibold text-sm transition-colors inline-flex items-center justify-center gap-2"
               >
-                <Mail className="h-5 w-5" />
+                <Mail className="h-4 w-4" />
                 <span>Trimite email</span>
               </a>
-              <a 
+              <a
                 href="tel:+40767082106"
-                className="border-2 border-white hover:bg-white hover:text-slate-900 text-white px-8 py-4 rounded-lg font-bold text-lg transition-all duration-200 flex items-center justify-center space-x-2"
+                className="border border-white/25 hover:bg-white/10 text-white px-5 py-3 rounded-editorial font-medium text-sm transition-colors inline-flex items-center justify-center gap-2"
               >
-                <Phone className="h-5 w-5" />
+                <Phone className="h-4 w-4" />
                 <span>Sună acum</span>
               </a>
             </div>

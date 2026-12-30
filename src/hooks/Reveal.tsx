@@ -2,7 +2,6 @@ import type { ElementType, ReactNode } from 'react';
 
 interface RevealProps {
   children: ReactNode;
-  // Props păstrate pentru compatibilitate; animația la scroll a fost eliminată intenționat.
   direction?: 'up' | 'left' | 'right' | 'fade';
   distance?: number;
   duration?: number;
@@ -13,12 +12,12 @@ interface RevealProps {
 }
 
 /**
- * Wrapper static (fără animație la scroll). Animațiile la scroll sunt păstrate
- * doar pe cartonașele din Servicii, Prețuri și Testimoniale.
+ * Scroll-driven reveal (CSS compositor-only via animation-timeline: view()).
+ * Rămâne vizibil în SSR și respectă prefers-reduced-motion.
  */
 const Reveal = ({ children, className = '', as = 'div' }: RevealProps) => {
   const Tag = as as ElementType;
-  return <Tag className={className}>{children}</Tag>;
+  return <Tag className={`ve-scroll-rise ${className}`}>{children}</Tag>;
 };
 
 export default Reveal;

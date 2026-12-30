@@ -222,56 +222,58 @@ const Terms = () => {
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: copyProtectionStyle }} />
-      <section className="no-copy pt-36 md:pt-40 pb-20 bg-gray-50 min-h-screen">
+      <section className="no-copy pt-[124px] md:pt-[144px] pb-24 bg-paper text-ink min-h-screen">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="text-center mb-16">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">
+        <div className="pb-10 border-b border-paper-line mb-12">
+          <p className="eyebrow-light mb-3 flex items-center gap-2">
+            <span className="w-5 h-[2px] bg-brand-blue" />
+            <span>Document legal</span>
+          </p>
+          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-ink mb-4">
             Termeni și condiții
           </h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+          <p className="text-base md:text-lg text-ink-muted max-w-3xl leading-relaxed">
             Află termenii și condițiile de colaborare cu VisionEdit România: livrare, prețuri, revizii,
             confidențialitate și alte detalii legate de serviciile noastre de editare video profesională.
           </p>
         </div>
 
         {/* Introduction */}
-        <div className="bg-white rounded-xl p-8 shadow-lg mb-12 border-l-6 border-blue-600">
-          <h3 className="text-2xl font-bold text-gray-900 mb-6">
+        <div className="bg-paper-card rounded-frame p-7 md:p-8 border border-paper-line border-l-2 border-l-brand-blue mb-10">
+          <h3 className="font-display text-xl font-bold text-ink mb-4">
             Bine ai venit la VisionEdit România!
           </h3>
-          <p className="text-gray-700 leading-relaxed">
+          <p className="text-sm md:text-[15px] text-ink-muted leading-relaxed">
             La VisionEdit România suntem o echipă de editori video pasionați, răspândiți în toată țara. Lucrăm cu afaceri mici, mijlocii și mari, cu influenceri, creatori de conținut și antreprenori care vor să atragă clienți noi prin video marketing. Indiferent de nișă, stil sau platformă, fiecare proiect primește aceeași atenție maximă, creativitate și calitate profesională. Transformăm viziunea ta în videoclipuri care vând.
           </p>
-          <p className="text-gray-700 leading-relaxed mt-4">
+          <p className="text-sm md:text-[15px] text-ink-muted leading-relaxed mt-3">
             Oferim servicii complete de editare video — de la montaj și color grading, până la thumbnail, hook viral și livrare rapidă. Indiferent de platformă — TikTok, Instagram Reels, YouTube Shorts sau altele — ne asigurăm că fiecare videoclip arată exact cum trebuie și ajunge la publicul potrivit.
           </p>
-          <p className="text-gray-700 leading-relaxed mt-4">
+          <p className="text-sm md:text-[15px] text-ink-muted leading-relaxed mt-3">
             Mai jos găsești termenii și condițiile noastre de colaborare. Îi știm — sună formal, dar îi avem ca să fim transparenți cu tine de la început. Dacă ai întrebări despre orice clauză, scrie-ne oricând.
           </p>
-          <p className="text-gray-500 text-sm leading-relaxed mt-4 italic">
+          <p className="text-ink-subtle text-xs leading-relaxed mt-4">
             În documentul de mai jos, 'Prestatorul' se referă la VISIONEDIT SRL, iar 'Clientul' la persoana fizică sau juridică care beneficiază de serviciile noastre.
           </p>
         </div>
 
         {/* Terms Sections */}
-        <div className="space-y-8">
+        <div className="divide-y divide-paper-line border-y border-paper-line">
           {sections.map((section, index) => (
-            <div key={index} className="bg-white rounded-xl p-8 shadow-lg hover:shadow-xl transition-shadow duration-300">
-              <div className="flex items-start space-x-4 mb-6">
-                <div className="bg-blue-100 rounded-lg p-3 flex-shrink-0">
-                  <section.icon className="h-6 w-6 text-blue-600" />
-                </div>
-                <h3 className="text-xl font-semibold text-gray-900">
+            <div key={index} className="py-8">
+              <div className="flex items-start gap-3 mb-4">
+                <section.icon className="h-5 w-5 text-brand-blue mt-1 shrink-0" />
+                <h3 className="font-display text-xl font-bold text-ink">
                   {section.title}
                 </h3>
               </div>
 
               <div className="space-y-3">
                 {section.content.map((paragraph, idx) => (
-                  <p key={idx} className={`text-gray-700 leading-relaxed ${
+                  <p key={idx} className={`text-sm md:text-[15px] text-ink-muted leading-relaxed ${
                     paragraph.startsWith('•') ? 'ml-4' : ''
-                  } ${paragraph === '' ? 'h-2' : ''}`}>
+                  } ${paragraph === '' ? 'h-1.5' : ''}`}>
                     {paragraph}
                   </p>
                 ))}

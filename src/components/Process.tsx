@@ -1,118 +1,33 @@
-import { useEffect, useRef, useState } from 'react';
-import type { ElementType } from 'react';
 import { MessageSquare, FileText, Scissors, CheckCircle } from 'lucide-react';
-
-interface StepProps {
-  icon: ElementType;
-  title: string;
-  description: string;
-  details: string[];
-  index: number;
-}
-
-function useInView(threshold = 0.15) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setVisible(true); return; }
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.9) { setVisible(true); return; }
-    const obs = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting || entry.boundingClientRect.top < 0) { setVisible(true); obs.disconnect(); } },
-      { threshold, rootMargin: '0px 0px -60px 0px' }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [threshold]);
-  return { ref, visible };
-}
-
-function StepItem({ icon: Icon, title, description, details, index }: StepProps) {
-  const isEven = index % 2 === 0;
-  const { ref, visible } = useInView(0.15);
-
-  return (
-    <div
-      ref={ref}
-      style={{
-        opacity: visible ? 1 : 0,
-        transform: visible ? 'translateY(0) scale(1)' : 'translateY(36px) scale(0.97)',
-        transition: 'opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1)',
-        willChange: 'opacity, transform',
-      }}
-      className="relative mb-8 md:mb-16"
-    >
-      <div className={`md:flex md:items-center ${isEven ? 'md:justify-end' : 'md:justify-start'}`}>
-        <div className={`md:w-5/12 ${isEven ? 'md:pr-8' : 'md:pl-8'}`}>
-          <div className="proc-card">
-
-            {/* Icon */}
-            <div className="flex items-center mb-4 md:mb-6">
-              <div className="bg-blue-100 rounded-lg p-3">
-                <Icon className="h-6 w-6 md:h-8 md:w-8 text-blue-600" />
-              </div>
-            </div>
-
-            {/* Title */}
-            <h3 className="text-xl md:text-2xl font-bold text-gray-900 mb-3 md:mb-4 text-left">
-              {title}
-            </h3>
-
-            {/* Description */}
-            <p className="text-base text-gray-600 mb-4 md:mb-6 leading-relaxed font-medium text-left">
-              {description}
-            </p>
-
-            {/* Details */}
-            <ul className="space-y-2">
-              {details.map((detail, idx) => (
-                <li
-                  key={idx}
-                  className="flex items-center text-sm text-gray-500 font-medium"
-                >
-                  <div className="w-2 h-2 bg-blue-600 rounded-full flex-shrink-0 mr-2 md:mr-3" />
-                  {detail}
-                </li>
-              ))}
-            </ul>
-
-          </div>
-        </div>
-      </div>
-
-      {/* Timeline dot — desktop only */}
-      <div className="proc-dot hidden md:flex absolute left-1/2 top-6 md:top-8 transform -translate-x-1/2 w-8 h-8 bg-blue-600 rounded-full border-4 border-white shadow-lg z-10 items-center justify-center">
-        <span className="text-white font-bold text-sm">{index + 1}</span>
-      </div>
-    </div>
-  );
-}
+import Reveal from '../hooks/Reveal';
 
 const Process = ({ asH1 = false }: { asH1?: boolean }) => {
   const TitleTag = asH1 ? 'h1' : 'h2';
 
   const steps = [
     {
+      num: '01',
       icon: MessageSquare,
       title: 'Consultare',
       description: 'Discutăm viziunea ta, obiectivele și cerințele pentru a înțelege nevoile proiectului.',
       details: ['Briefing proiect', 'Planificare timeline', 'Discuție buget'],
     },
     {
+      num: '02',
       icon: FileText,
       title: 'Planificare',
       description: 'Creăm un plan detaliat al proiectului cu storyboard, timeline și livrabile.',
       details: ['Creare storyboard', 'Alocare resurse', 'Stabilire milestone-uri'],
     },
     {
+      num: '03',
       icon: Scissors,
       title: 'Producție',
       description: 'Editare profesională, color grading și post-producție pentru proiectul tău.',
       details: ['Editare video', 'Corecție culori', 'Îmbunătățire audio'],
     },
     {
+      num: '04',
       icon: CheckCircle,
       title: 'Livrare',
       description: 'Revizie finală, modificări și livrarea proiectului video finalizat.',
@@ -121,83 +36,60 @@ const Process = ({ asH1 = false }: { asH1?: boolean }) => {
   ];
 
   return (
-    <section id="process" className="py-16 md:py-24 bg-slate-50">
-      <style dangerouslySetInnerHTML={{ __html: `
-        .proc-card {
-          background: white;
-          border-radius: 12px;
-          padding: 24px;
-          box-shadow: 0 4px 16px rgba(0,0,0,0.08);
-          transition: box-shadow 0.3s ease, transform 0.3s ease;
-        }
-        .proc-card:hover {
-          box-shadow: 0 8px 28px rgba(0,0,0,0.13);
-          transform: translateY(-2px);
-        }
-        /* Timeline linie — ascunsa pe mobil */
-        .proc-line {
-          display: none;
-        }
-        @media (min-width: 768px) {
-          .proc-line {
-            display: block;
-            position: absolute;
-            left: 50%;
-            top: 0;
-            transform: translateX(-50%);
-            width: 4px;
-            height: 100%;
-            background: #bfdbfe;
-          }
-          .proc-dot {
-            display: flex !important;
-          }
-        }
-      ` }} />
-
+    <section id="process" className="bg-paper text-ink py-20 md:py-28 border-t border-paper-line">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-        {/* ── HEADER ── */}
-        <div
-          className="text-center mb-12 md:mb-20"
-        >
-          <div className="bg-gradient-to-r from-gray-50 via-white to-slate-50 border-2 border-gray-300 rounded-xl p-4 md:p-6 max-w-3xl mx-auto shadow-md mb-8">
-            <span className="inline-block bg-gradient-to-r from-gray-700 to-slate-700 text-white font-bold text-sm tracking-wide px-3 py-1 rounded-full mb-3">
-              Proces Creativ
-            </span>
-            <TitleTag className="text-2xl sm:text-3xl md:text-4xl font-bold bg-gradient-to-r from-gray-900 via-slate-800 to-gray-900 bg-clip-text text-transparent leading-tight">
+        {/* Asymmetric header */}
+        <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-end pb-12 border-b border-paper-line">
+          <div className="lg:col-span-7">
+            <p className="eyebrow-light mb-3 flex items-center gap-2">
+              <span className="w-5 h-[2px] bg-brand-blue" />
+              <span>Proces Creativ</span>
+            </p>
+            <TitleTag className="font-display font-bold text-3xl sm:text-4xl md:text-5xl tracking-[-0.03em] leading-[1.05] text-ink">
               Procesul nostru
             </TitleTag>
           </div>
+          <p className="lg:col-span-5 text-sm md:text-base text-ink-muted leading-relaxed">
+            De la conceptul inițial la livrarea finală, urmăm un proces dovedit care asigură rezultate de calitate și satisfacția clientului de fiecare dată.
+          </p>
+        </Reveal>
 
-          <div className="max-w-3xl mx-auto px-4 mt-4">
-            <p className="text-lg text-gray-600 leading-relaxed font-medium italic">
-              De la conceptul inițial la livrarea finală, urmăm un
-              <span className="text-indigo-600 font-bold not-italic"> proces dovedit </span>
-              care asigură rezultate de calitate și
-              <span className="text-gray-900 font-bold not-italic"> satisfacția clientului </span>
-              de fiecare dată.
-            </p>
-          </div>
+        {/* Clean 4-column architectural sequence */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 md:divide-x divide-paper-line border-b border-paper-line">
+          {steps.map((step) => {
+            const Icon = step.icon;
+            return (
+              <Reveal
+                key={step.num}
+                className="group py-10 md:px-7 first:md:pl-0 last:md:pr-0 border-b md:border-b-0 border-paper-line last:border-b-0 flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-6">
+                    <span className="font-display text-4xl font-bold tabular-nums text-ink/20 group-hover:text-brand-blue transition-colors">
+                      {step.num}
+                    </span>
+                    <Icon className="h-5 w-5 text-brand-blue" />
+                  </div>
+                  <h3 className="font-display text-xl font-bold text-ink mb-3">
+                    {step.title}
+                  </h3>
+                  <p className="text-sm text-ink-muted leading-relaxed mb-6">
+                    {step.description}
+                  </p>
+                </div>
+
+                <ul className="space-y-2 pt-5 border-t border-paper-line">
+                  {step.details.map((detail) => (
+                    <li key={detail} className="flex items-center gap-2.5 text-sm font-medium text-ink">
+                      <span className="w-1.5 h-1.5 rounded-full bg-brand-amber shrink-0" />
+                      <span>{detail}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
+            );
+          })}
         </div>
-
-        {/* ── TIMELINE ── */}
-        <div className="relative">
-          {/* Linie verticală — doar desktop */}
-          <div className="proc-line" />
-
-          {steps.map((step, index) => (
-            <StepItem
-              key={index}
-              icon={step.icon}
-              title={step.title}
-              description={step.description}
-              details={step.details}
-              index={index}
-            />
-          ))}
-        </div>
-
       </div>
     </section>
   );

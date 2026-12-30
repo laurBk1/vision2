@@ -1,120 +1,54 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { canonicalPath } from '../seo';
-import { Menu, X, Zap, Clapperboard, BookImage, GitMerge, BadgeDollarSign, Users, Mail, ChevronRight, HelpCircle } from 'lucide-react';
-
-const menuButtonStyle = `
-  @keyframes menuPulseRing {
-    0%   { transform: scale(1);    opacity: 0; }
-    15%  { transform: scale(1.05); opacity: 0.65; }
-    70%  { transform: scale(1.5);  opacity: 0.15; }
-    100% { transform: scale(1.6);  opacity: 0; }
-  }
-  @keyframes menuBorderSpin {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-  }
-  .menu-btn-wrapper {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  @media (min-width: 1024px) {
-    .menu-btn-wrapper {
-      display: none !important;
-    }
-  }
-  .menu-btn-wrapper::before {
-    content: '';
-    position: absolute;
-    inset: -3px;
-    border-radius: 12px;
-    padding: 2px;
-    background: linear-gradient(135deg, #2563eb, #7c3aed, #2563eb);
-    background-size: 200% 200%;
-    animation: none;
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    opacity: 0.85;
-  }
-  .menu-btn-wrapper.open::before {
-    opacity: 0;
-  }
-  .menu-pulse-ring {
-    position: absolute;
-    inset: -6px;
-    border-radius: 14px;
-    border: 2px solid rgba(99, 102, 241, 0.7);
-    animation: menuPulseRing 2s ease-out 3;
-    animation-fill-mode: forwards;
-    pointer-events: none;
-  }
-  .menu-pulse-ring.open {
-    display: none;
-  }
-  .menu-close-ring {
-    position: absolute;
-    inset: -5px;
-    border-radius: 14px;
-    border: 2px solid rgba(239, 68, 68, 0.65);
-    animation: menuPulseRing 2s ease-out 3;
-    animation-fill-mode: forwards;
-    pointer-events: none;
-  }
-`;
+import { Menu, X, ArrowUpRight, Phone, Mail } from 'lucide-react';
 
 const navItems = [
-  { name: 'Servicii',  path: '/services',  icon: Clapperboard  },
-  { name: 'Portofoliu',path: '/portfolio', icon: BookImage      },
-  { name: 'Proces',    path: '/process',   icon: GitMerge       },
-  { name: 'Prețuri',   path: '/pricing',   icon: BadgeDollarSign},
-  { name: 'Despre',    path: '/about',     icon: Users          },
-  { name: 'FAQ',       path: '/faq',       icon: HelpCircle     },
-  { name: 'Contact',   path: '/contact',   icon: Mail           },
+  { num: '01', name: 'Servicii', path: '/services' },
+  { num: '02', name: 'Portofoliu', path: '/portfolio' },
+  { num: '03', name: 'Proces', path: '/process' },
+  { num: '04', name: 'Prețuri', path: '/pricing' },
+  { num: '05', name: 'Despre', path: '/about' },
+  { num: '06', name: 'FAQ', path: '/faq' },
+  { num: '07', name: 'Contact', path: '/contact' },
 ];
 
 const Header = ({ isSpecialPage = false }: { isSpecialPage?: boolean; currentPage?: string }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(isSpecialPage);
   const location = useLocation();
 
   useEffect(() => {
-    if (isSpecialPage) setIsScrolled(true);
+    const handleScroll = () => setIsScrolled(isSpecialPage || window.scrollY > 24);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
   }, [isSpecialPage]);
 
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 50);
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    if (isMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isMenuOpen]);
 
-  const isSolid = isSpecialPage || isMenuOpen || isScrolled;
-
-  // Paginile care NU există ca secțiuni pe homepage — navighează mereu direct
   const standalonePages = ['/faq', '/privacy', '/terms'];
 
-  // Navighează la o secțiune din homepage sau la o pagină dedicată.
-  // Folosim <Link> (deci există mereu un href real, crawlabil de Google),
-  // dar interceptăm click-ul ca să facem scroll instant dacă suntem deja pe home.
   const handleSectionNav = (e: React.MouseEvent, path: string, sectionId: string) => {
     setIsMenuOpen(false);
-    // Pagini standalone (nu sunt secțiuni pe homepage) — lăsăm Link-ul să navigheze normal
     if (standalonePages.includes(path)) return;
-
     if (location.pathname === '/') {
-      // Suntem pe home — scroll direct la secțiune, fără navigare
       const el = document.getElementById(sectionId);
       if (el) {
         e.preventDefault();
-        const top = el.getBoundingClientRect().top + window.scrollY - 80;
+        const top = el.getBoundingClientRect().top + window.scrollY - 76;
         window.scrollTo({ top, behavior: 'smooth' });
       }
-      // dacă secțiunea nu există pe DOM, lăsăm Link-ul să navigheze normal la pagina dedicată
     }
-    // Pe altă pagină — lăsăm Link-ul să navigheze normal la pagina dedicată
   };
 
   const handleLogoClick = () => {
@@ -124,140 +58,158 @@ const Header = ({ isSpecialPage = false }: { isSpecialPage?: boolean; currentPag
     }
   };
 
-  const headerStyle: React.CSSProperties = {
-    backgroundColor: isSolid ? 'rgba(15, 23, 42, 0.95)' : 'transparent',
-    backdropFilter: isSolid ? 'blur(8px)' : 'none',
-    WebkitBackdropFilter: isSolid ? 'blur(8px)' : 'none',
-    boxShadow: isSolid ? '0 4px 24px rgba(0,0,0,0.3)' : 'none',
-    transition: 'background-color 0.15s ease, box-shadow 0.15s ease',
-    transform: 'translateZ(0)',
-    willChange: 'background-color, backdrop-filter',
+  const isActive = (path: string) => {
+    const clean = location.pathname.replace(/\/+$/, '') || '/';
+    return clean === path;
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50" style={headerStyle}>
-      <style dangerouslySetInnerHTML={{ __html: menuButtonStyle }} />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center py-3 md:py-4">
-          {/* Logo */}
-          <Link to="/" className="flex items-center cursor-pointer lg:ml-4" onClick={handleLogoClick}>
-            <img
-              src="/logo.webp"
-              alt="VisionEdit România Logo"
-              className="h-20 md:h-24 w-auto"
-              width="274"
-              height="153"
-              loading="eager"
-              {...{ fetchpriority: 'high' }}
-            />
-          </Link>
+    <>
+      <header
+        className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-200 ${
+          isScrolled || isMenuOpen
+            ? 'bg-cinema border-b border-white/10'
+            : 'bg-cinema/80 border-b border-white/5'
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-[76px] md:h-[84px]">
+            {/* Logo — păstrat la rezoluție și calitate originale */}
+            <Link
+              to="/"
+              className="flex items-center shrink-0 focus-visible:outline-offset-4"
+              onClick={handleLogoClick}
+              aria-label="VisionEdit România — Acasă"
+            >
+              <img
+                src="/logo.webp"
+                alt="VisionEdit România Logo"
+                className="h-14 md:h-[68px] w-auto object-contain"
+                width="274"
+                height="153"
+                loading="eager"
+                {...{ fetchpriority: 'high' }}
+              />
+            </Link>
 
-          {/* Desktop nav */}
-          <nav className="hidden lg:flex items-center space-x-6 xl:space-x-8">
+            {/* Desktop navigation */}
+            <nav aria-label="Navigare principală" className="hidden lg:flex items-center gap-6 xl:gap-8">
+              {navItems.map((item) => (
+                <Link
+                  key={item.name}
+                  to={canonicalPath(item.path)}
+                  onClick={(e) => handleSectionNav(e, item.path, item.path.replace('/', ''))}
+                  className={`relative text-[14px] font-medium transition-colors duration-150 py-1 ${
+                    isActive(item.path)
+                      ? 'text-white'
+                      : 'text-[#B4BAC6] hover:text-white'
+                  }`}
+                >
+                  {item.name}
+                  {isActive(item.path) && (
+                    <span className="absolute left-0 right-0 -bottom-0.5 h-[2px] bg-brand-amber" />
+                  )}
+                </Link>
+              ))}
+
+              <Link
+                to="/contact/"
+                onClick={(e) => handleSectionNav(e, '/contact', 'contact')}
+                className="inline-flex items-center gap-1.5 bg-brand-btn hover:bg-brand-blueHover text-white px-5 py-2.5 rounded-editorial font-semibold text-[14px] transition-colors duration-150"
+                aria-label="Începe proiectul tău"
+              >
+                <span>Începe proiectul</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
+            </nav>
+
+            {/* Mobile toggle */}
+            <button
+              type="button"
+              onClick={() => setIsMenuOpen((v) => !v)}
+              aria-expanded={isMenuOpen}
+              className="lg:hidden inline-flex items-center gap-2 px-3.5 py-2 rounded-editorial border border-white/20 text-white text-sm font-medium hover:bg-white/10 transition-colors"
+            >
+              <span>{isMenuOpen ? 'Închide' : 'Meniu'}</span>
+              {isMenuOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Full-screen editorial mobile drawer */}
+      {isMenuOpen && (
+        <div
+          className="lg:hidden fixed inset-0 z-40 bg-cinema pt-[76px] flex flex-col justify-between overflow-y-auto"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Meniu navigare"
+        >
+          <nav className="px-6 pt-8 pb-6 divide-y divide-white/10 border-t border-white/10">
             {navItems.map((item) => (
               <Link
                 key={item.name}
                 to={canonicalPath(item.path)}
                 onClick={(e) => handleSectionNav(e, item.path, item.path.replace('/', ''))}
-                className="text-gray-300 hover:text-white transition-colors duration-200 font-semibold text-sm xl:text-base"
+                className="flex items-baseline justify-between py-4 group"
               >
-                {item.name}
+                <span className="flex items-baseline gap-4">
+                  <span className="font-sans text-xs tabular-nums text-[#7C8496]">
+                    {item.num}
+                  </span>
+                  <span className="font-display text-2xl font-semibold text-white group-hover:text-brand-blue transition-colors">
+                    {item.name === 'FAQ' ? 'FAQ — Întrebări frecvente' : item.name}
+                  </span>
+                </span>
+                <ArrowUpRight className="h-5 w-5 text-[#7C8496] group-hover:text-white transition-colors shrink-0" />
               </Link>
             ))}
+          </nav>
+
+          <div className="px-6 pb-24 pt-6 border-t border-white/10 bg-cinema-elevated space-y-5">
             <Link
               to="/contact/"
               onClick={(e) => handleSectionNav(e, '/contact', 'contact')}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-4 xl:px-6 py-2 xl:py-3 rounded-lg font-bold text-sm xl:text-base transition-colors duration-200 flex items-center space-x-2 shadow-lg"
-              aria-label="Începe proiectul tău"
+              className="w-full inline-flex items-center justify-center gap-2 bg-brand-btn hover:bg-brand-blueHover text-white font-semibold py-3.5 rounded-editorial text-base transition-colors"
             >
               <span>Începe proiectul</span>
-              <Zap className="h-4 w-4" />
+              <ArrowUpRight className="h-4 w-4" />
             </Link>
-          </nav>
 
-          {/* Mobile menu button */}
-          <div className={`menu-btn-wrapper lg:hidden ${isMenuOpen ? 'open' : ''}`}>
-            {!isMenuOpen && <div className="menu-pulse-ring" />}
-            {isMenuOpen && <div className="menu-close-ring" />}
-            <button
-              className="relative text-white p-2 rounded-lg transition-all duration-200"
-              style={{ background: isMenuOpen ? 'rgba(255,255,255,0.08)' : 'rgba(37,99,235,0.12)' }}
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              aria-label={isMenuOpen ? 'Închide meniul' : 'Deschide meniul'}
-              aria-expanded={isMenuOpen}
-            >
-              {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-            </button>
+            <div className="grid grid-cols-1 gap-2.5 text-sm text-[#B4BAC6]">
+              <a href="tel:+40767082106" className="inline-flex items-center gap-2.5 hover:text-white">
+                <Phone className="h-4 w-4 text-brand-amber" />
+                +40 767 082 106
+              </a>
+              <a href="mailto:contact@visionedit.ro" className="inline-flex items-center gap-2.5 hover:text-white">
+                <Mail className="h-4 w-4 text-brand-blue" />
+                contact@visionedit.ro
+              </a>
+            </div>
           </div>
         </div>
+      )}
 
-        {/* Mobile menu */}
-        {isMenuOpen && (
-          <div
-            className="lg:hidden mb-3 shadow-2xl border border-white/10 rounded-2xl overflow-hidden"
-            style={{ background: 'linear-gradient(145deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%)' }}
-          >
-            <div
-              className="px-5 py-3 border-b border-white/10 flex items-center justify-between"
-              style={{ background: 'linear-gradient(90deg, rgba(37,99,235,0.15) 0%, rgba(147,51,234,0.15) 100%)' }}
-            >
-              <p className="text-xs font-bold text-blue-400 uppercase tracking-widest">Navigare</p>
-              <div className="flex items-center space-x-1">
-                <div className="w-1.5 h-1.5 rounded-full bg-blue-500 opacity-80" />
-                <div className="w-1.5 h-1.5 rounded-full bg-purple-500 opacity-80" />
-              </div>
-            </div>
-
-            <div className="py-1">
-              {navItems.map((item, index) => {
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.name}
-                    to={canonicalPath(item.path)}
-                    onClick={(e) => handleSectionNav(e, item.path, item.path.replace('/', ''))}
-                    className="group flex items-center w-full px-5 py-3.5 transition-all duration-200 hover:bg-white/5 border-b border-white/5 last:border-b-0"
-                  >
-                    <div
-                      className="flex items-center justify-center w-8 h-8 rounded-xl mr-3 flex-shrink-0 transition-all duration-200 group-hover:scale-110"
-                      style={{
-                        background: index % 2 === 0
-                          ? 'linear-gradient(135deg, rgba(37,99,235,0.35), rgba(37,99,235,0.12))'
-                          : 'linear-gradient(135deg, rgba(147,51,234,0.35), rgba(147,51,234,0.12))'
-                      }}
-                    >
-                      <Icon className={`h-4 w-4 ${index % 2 === 0 ? 'text-blue-400' : 'text-purple-400'}`} />
-                    </div>
-                    <span className="flex-1 text-left text-gray-200 font-semibold text-sm group-hover:text-white transition-colors duration-200">
-                      {item.name === 'FAQ' ? 'FAQ — Întrebări frecvente' : item.name}
-                    </span>
-                    <ChevronRight className="h-4 w-4 text-gray-600 group-hover:text-gray-300 group-hover:translate-x-1 transition-all duration-200" />
-                  </Link>
-                );
-              })}
-            </div>
-
-            <div
-              className="px-5 py-4 border-t border-white/10"
-              style={{ background: 'linear-gradient(135deg, rgba(37,99,235,0.08) 0%, rgba(147,51,234,0.08) 100%)' }}
-            >
-              <Link
-                to="/contact/"
-                onClick={(e) => handleSectionNav(e, '/contact', 'contact')}
-                className="w-full flex items-center justify-center space-x-2 py-3 rounded-xl font-bold text-sm text-white transition-all duration-200 active:scale-95"
-                style={{ background: 'linear-gradient(135deg, #2563eb 0%, #7c3aed 100%)', boxShadow: '0 4px 16px rgba(37,99,235,0.35)' }}
-              >
-                <span>Începe proiectul</span>
-                <Zap className="h-4 w-4" />
-              </Link>
-              <p className="text-center text-gray-500 text-xs mt-3 font-medium">
-                Tot ce ai nevoie, într-un singur loc
-              </p>
-            </div>
-          </div>
-        )}
+      {/* Mobile sticky contact bar — mereu accesibilă jos */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-cinema border-t border-white/15 h-[64px] px-4 flex items-center gap-3">
+        <a
+          href="tel:+40767082106"
+          className="inline-flex items-center justify-center gap-2 px-4 h-11 rounded-editorial border border-white/20 text-white text-sm font-medium shrink-0 hover:bg-white/10 transition-colors"
+          aria-label="Sună VisionEdit"
+        >
+          <Phone className="h-4 w-4 text-brand-amber" />
+          <span>Sună</span>
+        </a>
+        <Link
+          to="/contact/"
+          onClick={(e) => handleSectionNav(e, '/contact', 'contact')}
+          className="flex-1 inline-flex items-center justify-center gap-1.5 h-11 rounded-editorial bg-brand-btn hover:bg-brand-blueHover text-white text-sm font-semibold transition-colors"
+        >
+          <span>Începe proiectul</span>
+          <ArrowUpRight className="h-4 w-4" />
+        </Link>
       </div>
-    </header>
+    </>
   );
 };
 

@@ -89,7 +89,7 @@ function RouteEffects() {
 // ─── Layout comun ────────────────────────────────────────────────────────────
 function Layout({ children, special = true }: { children: ReactNode; special?: boolean }) {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-cinema">
       <Header isSpecialPage={special} />
       {children}
       <Footer />
@@ -120,32 +120,32 @@ function HomePage() {
 
 const ServicesPage = () => (
   <Layout>
-    <main className="pt-24"><Services asH1 /><Pricing /><Contact /></main>
+    <main className="pt-[76px] md:pt-[84px]"><Services asH1 /><Pricing /><Contact /></main>
   </Layout>
 );
 const PortfolioPage = () => (
   <Layout>
-    <main className="pt-24"><Portfolio asH1 /><Contact /></main>
+    <main className="pt-[76px] md:pt-[84px]"><Portfolio asH1 /><Contact /></main>
   </Layout>
 );
 const ProcessPage = () => (
   <Layout>
-    <main className="pt-24"><Process asH1 /><Contact /></main>
+    <main className="pt-[76px] md:pt-[84px]"><Process asH1 /><Contact /></main>
   </Layout>
 );
 const PricingPage = () => (
   <Layout>
-    <main className="pt-24"><Pricing asH1 /><Contact /></main>
+    <main className="pt-[76px] md:pt-[84px]"><Pricing asH1 /><Contact /></main>
   </Layout>
 );
 const AboutPage = () => (
   <Layout>
-    <main className="pt-24"><About asH1 /><Testimonials /><Contact /></main>
+    <main className="pt-[76px] md:pt-[84px]"><About asH1 /><Testimonials /><Contact /></main>
   </Layout>
 );
 const ContactPage = () => (
   <Layout>
-    <main className="pt-24"><Contact asH1 /></main>
+    <main className="pt-[76px] md:pt-[84px]"><Contact asH1 /></main>
   </Layout>
 );
 const FAQPage = () => (
