@@ -19,7 +19,7 @@ const WhatsAppButton = () => {
   };
 
   return (
-    <div className="fixed bottom-[76px] lg:bottom-2.5 right-4 lg:right-6 z-[55] lg:z-[65] flex flex-col items-end gap-2.5">
+    <div className="fixed bottom-4 lg:bottom-2.5 right-4 lg:right-6 z-[55] lg:z-[65] flex flex-col items-end gap-2.5">
       {open && (
         <div className="w-[272px] bg-cinema-elevated border border-white/15 rounded-frame shadow-2xl p-4 text-white">
           <div className="flex items-start justify-between gap-2 mb-3">

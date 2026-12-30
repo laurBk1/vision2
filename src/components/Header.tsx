@@ -166,7 +166,7 @@ const Header = ({ isSpecialPage = false }: { isSpecialPage?: boolean; currentPag
             ))}
           </nav>
 
-          <div className="px-6 pb-24 pt-6 border-t border-white/10 bg-cinema-elevated space-y-5">
+          <div className="px-6 pb-8 pt-6 border-t border-white/10 bg-cinema-elevated space-y-5">
             <Link
               to="/contact/"
               onClick={(e) => handleSectionNav(e, '/contact', 'contact')}
@@ -190,25 +190,6 @@ const Header = ({ isSpecialPage = false }: { isSpecialPage?: boolean; currentPag
         </div>
       )}
 
-      {/* Mobile sticky contact bar — mereu accesibilă jos */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-cinema border-t border-white/15 h-[64px] px-4 flex items-center gap-3">
-        <a
-          href="tel:+40767082106"
-          className="inline-flex items-center justify-center gap-2 px-4 h-11 rounded-editorial border border-white/20 text-white text-sm font-medium shrink-0 hover:bg-white/10 transition-colors"
-          aria-label="Sună VisionEdit"
-        >
-          <Phone className="h-4 w-4 text-brand-amber" />
-          <span>Sună</span>
-        </a>
-        <Link
-          to="/contact/"
-          onClick={(e) => handleSectionNav(e, '/contact', 'contact')}
-          className="flex-1 inline-flex items-center justify-center gap-1.5 h-11 rounded-editorial bg-brand-btn hover:bg-brand-blueHover text-white text-sm font-semibold transition-colors"
-        >
-          <span>Începe proiectul</span>
-          <ArrowUpRight className="h-4 w-4" />
-        </Link>
-      </div>
     </>
   );
 };

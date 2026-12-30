@@ -136,10 +136,3 @@
     transform: none !important;
   }
 }
-
-/* Accessible skip-to-content / mobile bar bottom padding */
-@media (max-width: 1023px) {
-  body {
-    padding-bottom: 64px;
-  }
-}

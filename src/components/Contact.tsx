@@ -29,7 +29,6 @@ const Contact: React.FC<{ asH1?: boolean }> = ({ asH1 = false }) => {
   });
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [showRemoteInfo, setShowRemoteInfo] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [submitError, setSubmitError] = useState(false);
   const [gdprAccepted, setGdprAccepted] = useState(false);
@@ -209,6 +208,27 @@ const Contact: React.FC<{ asH1?: boolean }> = ({ asH1 = false }) => {
   const inputClass =
     'w-full px-4 py-3 bg-white border border-paper-line rounded-editorial text-sm text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand-blue focus:ring-1 focus:ring-brand-blue transition-colors';
 
+  const whyChooseUs = (
+    <>
+      <h3 className="font-display text-lg font-bold text-ink mb-3">
+        De ce să alegi VisionEdit?
+      </h3>
+      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-ink-muted">
+        {[
+          'Calitate profesională garantată',
+          'Termene de livrare rapide',
+          'O revizie gratuită / video',
+          'Soluții personalizate',
+        ].map((benefit) => (
+          <li key={benefit} className="flex items-start gap-2">
+            <Check className="h-4 w-4 text-brand-blue shrink-0 mt-0.5" />
+            <span>{benefit}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+
   return (
     <section id="contact" className="bg-paper text-ink py-20 md:py-28 border-t border-paper-line">
       {/* Confirmation overlay */}
@@ -329,6 +349,9 @@ const Contact: React.FC<{ asH1?: boolean }> = ({ asH1 = false }) => {
                   >
                     București - Ilfov, România
                   </a>
+                  <p className="text-sm text-ink-muted leading-relaxed mt-1.5">
+                    Lucrăm 100% online, cu clienți din toată România. Tu vii cu ideea sau filmările, noi îți livrăm videoclipurile gata de postat.
+                  </p>
                 </div>
               </div>
 
@@ -346,8 +369,8 @@ const Contact: React.FC<{ asH1?: boolean }> = ({ asH1 = false }) => {
               </div>
             </div>
 
-            {/* Framed Google Map (păstrată pentru site-ul live București - Ilfov) */}
-            <div className="rounded-frame overflow-hidden border border-paper-line bg-paper-card">
+            {/* Harta Google - doar pe desktop */}
+            <div className="hidden lg:block rounded-frame overflow-hidden border border-paper-line bg-paper-card">
               <div className="px-4 py-3 border-b border-paper-line flex items-center justify-between gap-3">
                 <span className="font-display font-semibold text-sm text-ink">Unde ne găsești?</span>
                 <span className="text-xs text-ink-muted">București - Ilfov, România</span>
@@ -363,42 +386,9 @@ const Contact: React.FC<{ asH1?: boolean }> = ({ asH1 = false }) => {
                 title="Locația VisionEdit în București-Ilfov"
                 className="block w-full"
               />
-              <div className="px-4 py-3 border-t border-paper-line bg-paper">
-                <button
-                  type="button"
-                  onClick={() => setShowRemoteInfo((v) => !v)}
-                  aria-expanded={showRemoteInfo}
-                  aria-controls="remote-info"
-                  className="w-full flex items-center justify-between text-xs font-semibold text-ink hover:text-brand-blue transition-colors"
-                >
-                  <span>Cum lucrăm împreună?</span>
-                  <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${showRemoteInfo ? 'rotate-180' : ''}`} />
-                </button>
-                <p id="remote-info" hidden={!showRemoteInfo} className="mt-2.5 text-xs text-ink-muted leading-relaxed">
-                  La VisionEdit oferim servicii profesionale de editare video pentru clienți din toată România, indiferent de locație. Lucrăm 100% remote, astfel încât să putem livra rapid și eficient, oriunde v-ați afla.
-                </p>
-              </div>
             </div>
 
-            {/* Why choose us */}
-            <div>
-              <h3 className="font-display text-lg font-bold text-ink mb-3">
-                De ce să alegi VisionEdit?
-              </h3>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-ink-muted">
-                {[
-                  'Calitate profesională garantată',
-                  'Termene de livrare rapide',
-                  'O revizie gratuită / video',
-                  'Soluții personalizate',
-                ].map((benefit) => (
-                  <li key={benefit} className="flex items-start gap-2">
-                    <Check className="h-4 w-4 text-brand-blue shrink-0 mt-0.5" />
-                    <span>{benefit}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <div className="hidden lg:block">{whyChooseUs}</div>
           </Reveal>
 
           {/* RIGHT — Architectural Form */}
@@ -661,6 +651,9 @@ const Contact: React.FC<{ asH1?: boolean }> = ({ asH1 = false }) => {
               </p>
             </form>
           </Reveal>
+
+          {/* Pe mobil, lista apare sub formular */}
+          <div className="lg:hidden">{whyChooseUs}</div>
         </div>
       </div>
     </section>
