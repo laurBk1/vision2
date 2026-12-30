@@ -40,7 +40,7 @@ function disableAllAnalytics() {
   if (typeof window.clarity === 'function') window.clarity('consent', false);
 }
 
-// Animația care atrage atenția (rotire + pulsare luminoasă), apariția bannerului și trigger-ul subtil la scroll
+// Animația scutului, apariția bannerului și feedback-ul subtil pe margine la încercarea de scroll
 const BANNER_STYLES = `
   @keyframes cookieSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
   @keyframes cookieGlow {
@@ -53,27 +53,44 @@ const BANNER_STYLES = `
   }
   @keyframes cookieFade { from { opacity: 0; } to { opacity: 1; } }
   @keyframes cookieNudge {
-    0%, 100% { transform: translateX(0); }
-    20%      { transform: translateX(-5px); }
-    45%      { transform: translateX(5px); }
-    70%      { transform: translateX(-3px); }
-    88%      { transform: translateX(2px); }
+    0%   { transform: translateX(0); }
+    18%  { transform: translateX(-4px); }
+    42%  { transform: translateX(4px); }
+    68%  { transform: translateX(-2px); }
+    86%  { transform: translateX(1px); }
+    100% { transform: translateX(0); }
   }
+
   .cookie-banner-anim { animation: cookieSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
   .cookie-overlay-anim { animation: cookieFade 0.4s ease both; }
   .cookie-icon-anim { animation: cookieSpin 1.8s ease-in-out 2, cookieGlow 1.2s ease-in-out 3; }
 
-  .cookie-nudge-card {
-    animation: cookieNudge 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
-    border-color: rgba(248, 113, 113, 0.65) !important;
+  .cookie-card {
+    border-color: rgba(255, 255, 255, 0.15);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+    transition:
+      border-color 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .cookie-card--alert {
+    border-color: rgba(248, 113, 113, 0.55);
     box-shadow:
-      0 0 0 1px rgba(248, 113, 113, 0.35),
-      0 0 26px -4px rgba(239, 68, 68, 0.45),
-      0 25px 50px -12px rgba(0, 0, 0, 0.75) !important;
+      0 0 0 1px rgba(248, 113, 113, 0.28),
+      0 0 28px -6px rgba(239, 68, 68, 0.38),
+      0 25px 50px -12px rgba(0, 0, 0, 0.72);
+    transition:
+      border-color 0.16s ease-out,
+      box-shadow 0.18s ease-out;
+  }
+
+  .cookie-nudge-run {
+    animation: cookieNudge 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .cookie-banner-anim, .cookie-overlay-anim, .cookie-icon-anim, .cookie-nudge-card { animation: none; }
+    .cookie-banner-anim, .cookie-overlay-anim, .cookie-icon-anim, .cookie-nudge-run { animation: none; }
+    .cookie-card, .cookie-card--alert { transition: none; }
   }
 `;
 
@@ -81,10 +98,11 @@ const CookieBanner = () => {
   const [visible, setVisible] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const [scrollAlert, setScrollAlert] = useState(false);
-  const [nudgeKey, setNudgeKey] = useState(0);
+  const [nudgeActive, setNudgeActive] = useState(false);
 
   const alertTimeoutRef = useRef<number | null>(null);
-  const lastTriggerRef = useRef<number>(0);
+  const nudgeTimeoutRef = useRef<number | null>(null);
+  const lastNudgeRef = useRef<number>(0);
   const touchStartYRef = useRef<number | null>(null);
 
   const navigate = useNavigate();
@@ -108,11 +126,22 @@ const CookieBanner = () => {
 
   const triggerScrollAlert = useCallback(() => {
     const now = Date.now();
-    if (now - lastTriggerRef.current > 240) {
-      lastTriggerRef.current = now;
-      setNudgeKey((k) => k + 1);
-    }
     setScrollAlert(true);
+
+    if (now - lastNudgeRef.current > 750) {
+      lastNudgeRef.current = now;
+      setNudgeActive(false);
+      window.requestAnimationFrame(() => {
+        setNudgeActive(true);
+      });
+      if (nudgeTimeoutRef.current !== null) {
+        window.clearTimeout(nudgeTimeoutRef.current);
+      }
+      nudgeTimeoutRef.current = window.setTimeout(() => {
+        setNudgeActive(false);
+        nudgeTimeoutRef.current = null;
+      }, 600);
+    }
 
     if (alertTimeoutRef.current !== null) {
       window.clearTimeout(alertTimeoutRef.current);
@@ -120,7 +149,7 @@ const CookieBanner = () => {
     alertTimeoutRef.current = window.setTimeout(() => {
       setScrollAlert(false);
       alertTimeoutRef.current = null;
-    }, 650);
+    }, 520);
   }, []);
 
   // Blochează scroll-ul cât timp bannerul este afișat și declanșează avertizarea subtilă la încercarea de scroll
@@ -166,6 +195,10 @@ const CookieBanner = () => {
         window.clearTimeout(alertTimeoutRef.current);
         alertTimeoutRef.current = null;
       }
+      if (nudgeTimeoutRef.current !== null) {
+        window.clearTimeout(nudgeTimeoutRef.current);
+        nudgeTimeoutRef.current = null;
+      }
     };
   }, [visible, triggerScrollAlert]);
 
@@ -204,73 +237,74 @@ const CookieBanner = () => {
       </div>
 
       <div className="fixed inset-x-0 bottom-4 sm:bottom-6 z-[99999] flex justify-center px-3 sm:px-6 pointer-events-none">
-        <aside
-          key={scrollAlert ? `nudge-${nudgeKey}` : 'idle'}
-          aria-label="Preferințe cookies"
-          className={`cookie-banner-anim ${scrollAlert ? 'cookie-nudge-card' : ''} pointer-events-auto w-full max-w-[420px] sm:w-[440px] sm:max-w-[460px] bg-cinema-elevated border border-white/15 text-white shadow-2xl rounded-frame max-h-[85vh] overflow-y-auto transition-colors duration-200`}
-        >
-          <div className="p-4 sm:p-6">
-            <div className="flex items-start gap-3 min-w-0">
-              <span className="cookie-icon-anim shrink-0 inline-flex rounded-full p-0.5">
-                <Shield className="h-[18px] w-[18px] sm:h-5 sm:w-5 text-brand-amber" />
-              </span>
-              <p className="text-[#C5CAD4] text-[13px] sm:text-[13.5px] leading-snug">
-                <strong className="text-white font-semibold">Confidențialitate &amp; Cookies:</strong>{' '}
-                Folosim cookie-uri esențiale și, cu acordul tău, cookie-uri de analiză (Google Analytics și Microsoft Clarity).{' '}
-                <button
-                  type="button"
-                  onClick={handlePrivacyClick}
-                  className="text-white/90 hover:text-white underline underline-offset-2"
-                >
-                  Politica de confidențialitate
-                </button>
-                {' · '}
-                <button
-                  type="button"
-                  onClick={() => setShowDetails((v) => !v)}
-                  className="inline-flex items-center gap-0.5 text-white/90 hover:text-white underline underline-offset-2"
-                >
-                  <span>{showDetails ? 'Ascunde detalii' : 'Detalii'}</span>
-                  {showDetails ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-                </button>
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2.5 mt-4">
-              <button
-                type="button"
-                onClick={handleDecline}
-                className="flex-1 bg-transparent hover:bg-white/10 text-white border border-white/20 font-medium py-2.5 px-4 rounded-editorial text-[13px] whitespace-nowrap transition-colors"
-              >
-                Doar esențiale
-              </button>
-              <button
-                type="button"
-                onClick={handleAccept}
-                className="flex-1 bg-brand-btn hover:bg-brand-blueHover text-white font-semibold py-2.5 px-4 rounded-editorial text-[13px] whitespace-nowrap transition-colors"
-              >
-                Accept toate
-              </button>
-            </div>
-
-            {showDetails && (
-              <div className="mt-3.5 bg-cinema border border-white/10 rounded-editorial p-3.5 space-y-3 text-xs text-[#B4BAC6]">
-                <div>
-                  <p className="text-white font-medium mb-0.5">Cookie-uri strict necesare — Mereu active</p>
-                  <p>Necesare pentru funcționarea de bază a site-ului. Nu pot fi dezactivate.</p>
-                </div>
-                <div>
-                  <p className="text-white font-medium mb-0.5">Cookie-uri de analiză — Google Analytics</p>
-                  <p>Cookie-urile _ga și _ga_* colectează date anonime despre vizitatori (pagini vizitate, durata sesiunii, sursa traficului). Durata: 2 ani. Operator: Google LLC.</p>
-                </div>
-                <div>
-                  <p className="text-white font-medium mb-0.5">Cookie-uri de comportament — Microsoft Clarity</p>
-                  <p>Cookie-urile _clsk și _clck înregistrează sesiunile anonime (heatmaps, înregistrări) pentru optimizarea experienței utilizatorilor. Durata: 1 an. Operator: Microsoft Corporation.</p>
-                </div>
+        <div className="cookie-banner-anim pointer-events-auto w-full max-w-[420px] sm:w-[440px] sm:max-w-[460px]">
+          <aside
+            aria-label="Preferințe cookies"
+            className={`cookie-card ${scrollAlert ? 'cookie-card--alert' : ''} ${nudgeActive ? 'cookie-nudge-run' : ''} w-full bg-cinema-elevated border text-white rounded-frame max-h-[85vh] overflow-y-auto`}
+          >
+            <div className="p-4 sm:p-6">
+              <div className="flex items-start gap-3 min-w-0">
+                <span className="cookie-icon-anim shrink-0 inline-flex rounded-full p-0.5">
+                  <Shield className="h-[18px] w-[18px] sm:h-5 sm:w-5 text-brand-amber" />
+                </span>
+                <p className="text-[#C5CAD4] text-[13px] sm:text-[13.5px] leading-snug">
+                  <strong className="text-white font-semibold">Confidențialitate &amp; Cookies:</strong>{' '}
+                  Folosim cookie-uri esențiale și, cu acordul tău, cookie-uri de analiză (Google Analytics și Microsoft Clarity).{' '}
+                  <button
+                    type="button"
+                    onClick={handlePrivacyClick}
+                    className="text-white/90 hover:text-white underline underline-offset-2"
+                  >
+                    Politica de confidențialitate
+                  </button>
+                  {' · '}
+                  <button
+                    type="button"
+                    onClick={() => setShowDetails((v) => !v)}
+                    className="inline-flex items-center gap-0.5 text-white/90 hover:text-white underline underline-offset-2"
+                  >
+                    <span>{showDetails ? 'Ascunde detalii' : 'Detalii'}</span>
+                    {showDetails ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+                  </button>
+                </p>
               </div>
-            )}
-          </div>
-        </aside>
+
+              <div className="flex items-center gap-2.5 mt-4">
+                <button
+                  type="button"
+                  onClick={handleDecline}
+                  className="flex-1 bg-transparent hover:bg-white/10 text-white border border-white/20 font-medium py-2.5 px-4 rounded-editorial text-[13px] whitespace-nowrap transition-colors"
+                >
+                  Doar esențiale
+                </button>
+                <button
+                  type="button"
+                  onClick={handleAccept}
+                  className="flex-1 bg-brand-btn hover:bg-brand-blueHover text-white font-semibold py-2.5 px-4 rounded-editorial text-[13px] whitespace-nowrap transition-colors"
+                >
+                  Accept toate
+                </button>
+              </div>
+
+              {showDetails && (
+                <div className="mt-3.5 bg-cinema border border-white/10 rounded-editorial p-3.5 space-y-3 text-xs text-[#B4BAC6]">
+                  <div>
+                    <p className="text-white font-medium mb-0.5">Cookie-uri strict necesare — Mereu active</p>
+                    <p>Necesare pentru funcționarea de bază a site-ului. Nu pot fi dezactivate.</p>
+                  </div>
+                  <div>
+                    <p className="text-white font-medium mb-0.5">Cookie-uri de analiză — Google Analytics</p>
+                    <p>Cookie-urile _ga și _ga_* colectează date anonime despre vizitatori (pagini vizitate, durata sesiunii, sursa traficului). Durata: 2 ani. Operator: Google LLC.</p>
+                  </div>
+                  <div>
+                    <p className="text-white font-medium mb-0.5">Cookie-uri de comportament — Microsoft Clarity</p>
+                    <p>Cookie-urile _clsk și _clck înregistrează sesiunile anonime (heatmaps, înregistrări) pentru optimizarea experienței utilizatorilor. Durata: 1 an. Operator: Microsoft Corporation.</p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </aside>
+        </div>
       </div>
     </>
   );
