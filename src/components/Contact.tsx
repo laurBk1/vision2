@@ -29,7 +29,6 @@ const Contact: React.FC<{ asH1?: boolean }> = ({ asH1 = false }) => {
   const [showRemoteInfo, setShowRemoteInfo] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [submitError, setSubmitError] = useState(false);
-  const [isSending, setIsSending] = useState(false);
   const [gdprAccepted, setGdprAccepted] = useState(false);
   const [gdprPulse, setGdprPulse] = useState(false);
   const nameInputRef = useRef<HTMLInputElement | null>(null);
@@ -149,43 +148,49 @@ const Contact: React.FC<{ asH1?: boolean }> = ({ asH1 = false }) => {
 
   const selectedPackage = packages.find((pkg) => pkg.id === formData.pachet);
 
-  const handleFormSubmit = async (e: React.FormEvent) => {
+  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!gdprAccepted) {
       setGdprPulse(true);
       setTimeout(() => setGdprPulse(false), 900);
       return;
     }
-    if (isSending) return;
-    setIsSending(true);
-    setSubmitError(false);
 
-    try {
-      const formEl = e.target as HTMLFormElement;
-      const payload = new FormData(formEl);
-      payload.set('pachet', formData.pachet || 'none');
-      const res = await fetch('https://formsubmit.co/ajax/contact@visionedit.ro', {
-        method: 'POST',
-        headers: { Accept: 'application/json' },
-        body: payload,
+    // 1. Citim datele înainte să golim formularul
+    const sentData = { ...formData };
+    const selectedPkg = sentData.pachet || 'none';
+    const payload = new FormData(e.currentTarget);
+    payload.set('pachet', selectedPkg);
+
+    // 2. Arătăm confirmarea imediat
+    setSubmitError(false);
+    setShowConfirmation(true);
+    setFormData({ name: '', phone: '', email: '', website: '', pachet: '', message: '' });
+    setGdprAccepted(false);
+
+    // 3. Trimitem în fundal; keepalive continuă cererea și dacă pagina se închide
+    fetch('https://formsubmit.co/ajax/contact@visionedit.ro', {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body: payload,
+      keepalive: true,
+    })
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.success === 'false' || data.success === false) {
+          throw new Error('Trimitere eșuată');
+        }
+        track('generate_lead', { method: 'contact_form', package: selectedPkg });
+      })
+      .catch((err) => {
+        console.error('Error submitting form', err);
+        track('form_error', { method: 'contact_form' });
+        // Dacă trimiterea eșuează, punem datele înapoi ca să nu fie scrise din nou
+        setShowConfirmation(false);
+        setSubmitError(true);
+        setFormData((current) => (Object.values(current).some(Boolean) ? current : sentData));
+        setGdprAccepted(true);
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || data.success === 'false' || data.success === false) {
-        throw new Error('Trimitere eșuată');
-      }
-      track('generate_lead', { method: 'contact_form', package: formData.pachet || 'none' });
-      setShowConfirmation(true);
-      setTimeout(() => {
-        setFormData({ name: '', phone: '', email: '', website: '', pachet: '', message: '' });
-        setGdprAccepted(false);
-      }, 1500);
-    } catch (err) {
-      console.error('Error submitting form', err);
-      setSubmitError(true);
-      track('form_error', { method: 'contact_form' });
-    } finally {
-      setIsSending(false);
-    }
   };
 
   const inputClass =
@@ -394,14 +399,8 @@ const Contact: React.FC<{ asH1?: boolean }> = ({ asH1 = false }) => {
               </p>
             </div>
 
-            <form
-              action="https://formsubmit.co/contact@visionedit.ro"
-              method="POST"
-              className="space-y-5"
-              onSubmit={handleFormSubmit}
-            >
+            <form className="space-y-5" onSubmit={handleFormSubmit}>
               <input type="hidden" name="_captcha" value="false" />
-              <input type="hidden" name="_next" value="https://visionedit.ro/" />
               <input type="hidden" name="_subject" value="Mesaj nou de pe VisionEdit.ro" />
               <input type="text" name="_honey" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ display: 'none' }} />
 
@@ -639,10 +638,9 @@ const Contact: React.FC<{ asH1?: boolean }> = ({ asH1 = false }) => {
 
               <button
                 type="submit"
-                disabled={isSending}
-                className="w-full inline-flex items-center justify-center gap-2 bg-brand-btn hover:bg-brand-blueHover disabled:opacity-60 text-white font-semibold py-4 rounded-editorial text-sm md:text-[15px] transition-colors"
+                className="w-full inline-flex items-center justify-center gap-2 bg-brand-btn hover:bg-brand-blueHover text-white font-semibold py-4 rounded-editorial text-sm md:text-[15px] transition-colors"
               >
-                <span>{isSending ? 'Se trimite...' : 'Trimite mesajul'}</span>
+                <span>Trimite mesajul</span>
                 <Send className="h-4 w-4" />
               </button>
 
