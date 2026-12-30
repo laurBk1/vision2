@@ -4,6 +4,9 @@ import { Mail, Phone, MapPin, Send, Clock, ChevronDown, Check, Star, X, CheckCir
 import Reveal from '../hooks/Reveal';
 import { track } from '../lib/analytics';
 
+// Pune aici cheia primită pe email de la web3forms.com
+const WEB3FORMS_KEY = '4aaa2d4d-150d-49ff-b23e-90b76fa2668d';
+
 type Package = {
   id: string;
   name: string;
@@ -148,49 +151,59 @@ const Contact: React.FC<{ asH1?: boolean }> = ({ asH1 = false }) => {
 
   const selectedPackage = packages.find((pkg) => pkg.id === formData.pachet);
 
-  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const [isSending, setIsSending] = useState(false);
+
+  const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isSending) return;
     if (!gdprAccepted) {
       setGdprPulse(true);
       setTimeout(() => setGdprPulse(false), 900);
       return;
     }
 
-    // 1. Citim datele înainte să golim formularul
-    const sentData = { ...formData };
-    const selectedPkg = sentData.pachet || 'none';
+    const selectedPkg = formData.pachet || 'none';
     const payload = new FormData(e.currentTarget);
     payload.set('pachet', selectedPkg);
+    payload.set('access_key', WEB3FORMS_KEY);
+    payload.set('subject', 'Cerere nouă de pe VisionEdit.ro');
+    payload.set('from_name', 'VisionEdit.ro - Formular website');
+    // Permite răspuns direct către persoana care a completat formularul.
+    payload.set('replyto', formData.email.trim());
 
-    // 2. Arătăm confirmarea imediat
+    setIsSending(true);
     setSubmitError(false);
-    setShowConfirmation(true);
-    setFormData({ name: '', phone: '', email: '', website: '', pachet: '', message: '' });
-    setGdprAccepted(false);
 
-    // 3. Trimitem în fundal; keepalive continuă cererea și dacă pagina se închide
-    fetch('https://formsubmit.co/ajax/contact@visionedit.ro', {
-      method: 'POST',
-      headers: { Accept: 'application/json' },
-      body: payload,
-      keepalive: true,
-    })
-      .then(async (res) => {
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || data.success === 'false' || data.success === false) {
-          throw new Error('Trimitere eșuată');
-        }
-        track('generate_lead', { method: 'contact_form', package: selectedPkg });
-      })
-      .catch((err) => {
-        console.error('Error submitting form', err);
-        track('form_error', { method: 'contact_form' });
-        // Dacă trimiterea eșuează, punem datele înapoi ca să nu fie scrise din nou
-        setShowConfirmation(false);
-        setSubmitError(true);
-        setFormData((current) => (Object.values(current).some(Boolean) ? current : sentData));
-        setGdprAccepted(true);
+    // Nu lăsăm butonul blocat minute întregi dacă serviciul nu răspunde.
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 20000);
+
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: payload,
+        signal: controller.signal,
       });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.success !== true) {
+        console.error('Web3Forms response:', res.status, data);
+        throw new Error(data.message || 'Web3Forms nu a confirmat trimiterea.');
+      }
+
+      // Afișăm confirmarea numai după confirmarea explicită primită de la Web3Forms.
+      track('generate_lead', { method: 'contact_form', package: selectedPkg });
+      setShowConfirmation(true);
+      setFormData({ name: '', phone: '', email: '', website: '', pachet: '', message: '' });
+      setGdprAccepted(false);
+    } catch (err) {
+      console.error('Error submitting form:', err);
+      setSubmitError(true);
+      track('form_error', { method: 'contact_form' });
+    } finally {
+      window.clearTimeout(timeoutId);
+      setIsSending(false);
+    }
   };
 
   const inputClass =
@@ -400,9 +413,7 @@ const Contact: React.FC<{ asH1?: boolean }> = ({ asH1 = false }) => {
             </div>
 
             <form className="space-y-5" onSubmit={handleFormSubmit}>
-              <input type="hidden" name="_captcha" value="false" />
-              <input type="hidden" name="_subject" value="Mesaj nou de pe VisionEdit.ro" />
-              <input type="text" name="_honey" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ display: 'none' }} />
+              <input type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ display: 'none' }} />
 
               {submitError && (
                 <div role="alert" className="rounded-editorial border border-red-200 bg-red-50 p-4 text-sm text-red-800">
@@ -638,9 +649,10 @@ const Contact: React.FC<{ asH1?: boolean }> = ({ asH1 = false }) => {
 
               <button
                 type="submit"
-                className="w-full inline-flex items-center justify-center gap-2 bg-brand-btn hover:bg-brand-blueHover text-white font-semibold py-4 rounded-editorial text-sm md:text-[15px] transition-colors"
+                disabled={isSending}
+                className="w-full inline-flex items-center justify-center gap-2 bg-brand-btn hover:bg-brand-blueHover disabled:opacity-60 text-white font-semibold py-4 rounded-editorial text-sm md:text-[15px] transition-colors"
               >
-                <span>Trimite mesajul</span>
+                <span>{isSending ? 'Se trimite...' : 'Trimite mesajul'}</span>
                 <Send className="h-4 w-4" />
               </button>
 
