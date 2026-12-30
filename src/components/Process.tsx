@@ -65,7 +65,7 @@ const Process = ({ asH1 = false }: { asH1?: boolean }) => {
               >
                 <div>
                   <div className="flex items-center justify-between mb-6">
-                    <span className="font-display text-4xl font-bold tabular-nums text-ink/20 group-hover:text-brand-blue transition-colors">
+                    <span className="font-display text-4xl font-bold tabular-nums text-ink/55 group-hover:text-brand-blue transition-colors">
                       {step.num}
                     </span>
                     <Icon className="h-5 w-5 text-brand-blue" />
