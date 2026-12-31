@@ -17,88 +17,6 @@ interface PackageData {
 type ViewChoice = 'editing' | 'complete' | 'both';
 type VolumeFilter = null | '1-5' | '6-12' | '13+';
 
-const PriceTable = () => (
-  <div className="mt-16 pt-12 border-t border-paper-line">
-    <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-      <div>
-        <h3 className="font-display text-2xl font-bold text-ink mb-1">
-          Prețuri editare video pe scurt (fără TVA)
-        </h3>
-        <p className="text-sm md:text-base text-ink-muted">
-          Prețul final per videoclip scade odată cu numărul de videoclipuri comandate pe lună.
-        </p>
-      </div>
-      <p className="text-xs font-medium text-ink-muted max-w-xs md:text-right">
-        Include o revizie gratuită per videoclip. VisionEdit SRL nu este plătitor de TVA — prețurile afișate sunt finale.
-      </p>
-    </div>
-
-    {/* Desktop / tablet table */}
-    <div className="hidden md:block overflow-x-auto border-y border-ink/15">
-      <table className="w-full text-left text-sm md:text-base">
-        <caption className="sr-only">Tarife VisionEdit pentru editare video, per videoclip</caption>
-        <thead>
-          <tr className="border-b border-ink/15 text-ink">
-            <th scope="col" className="py-4 pr-6 font-display font-bold">Videoclipuri / lună</th>
-            <th scope="col" className="py-4 pr-6 font-display font-bold">Editare (materiale de la tine)</th>
-            <th scope="col" className="py-4 font-display font-bold">Pachet complet A–Z (script, voiceover, avatar UGC)</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-paper-line text-ink-muted tabular-nums">
-          <tr>
-            <th scope="row" className="py-4 pr-6 font-semibold text-ink">1–5 · Start Smart</th>
-            <td className="py-4 pr-6 font-semibold text-ink">249 lei/video</td>
-            <td className="py-4">280 lei (sub 30 sec) – 350 lei (30 sec–1 min)</td>
-          </tr>
-          <tr>
-            <th scope="row" className="py-4 pr-6 font-semibold text-ink">6–12 · Creștere Accelerată</th>
-            <td className="py-4 pr-6 font-semibold text-ink">210 lei/video</td>
-            <td className="py-4">255 lei (sub 30 sec) – 315 lei (30 sec–1 min)</td>
-          </tr>
-          <tr>
-            <th scope="row" className="py-4 pr-6 font-semibold text-ink">13+ · Vizibilitate Max</th>
-            <td className="py-4 pr-6 font-semibold text-ink">185 lei/video</td>
-            <td className="py-4">240 lei (sub 30 sec) – 295 lei (30 sec–1 min)</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    {/* Mobile stacked rows (zero cramped columns on 360px/390px) */}
-    <div className="md:hidden divide-y divide-paper-line border-y border-ink/15">
-      {[
-        {
-          tier: '1–5 · Start Smart',
-          edit: '249 lei/video',
-          complete: '280 lei (sub 30 sec) – 350 lei (30 sec–1 min)',
-        },
-        {
-          tier: '6–12 · Creștere Accelerată',
-          edit: '210 lei/video',
-          complete: '255 lei (sub 30 sec) – 315 lei (30 sec–1 min)',
-        },
-        {
-          tier: '13+ · Vizibilitate Max',
-          edit: '185 lei/video',
-          complete: '240 lei (sub 30 sec) – 295 lei (30 sec–1 min)',
-        },
-      ].map((row) => (
-        <div key={row.tier} className="py-4 space-y-2 tabular-nums">
-          <p className="font-display font-bold text-ink text-base">{row.tier}</p>
-          <div className="flex justify-between gap-4 text-sm">
-            <span className="text-ink-muted">Editare (materiale de la tine)</span>
-            <span className="font-semibold text-ink shrink-0">{row.edit}</span>
-          </div>
-          <div className="text-sm">
-            <span className="text-ink-muted block">Pachet complet A–Z</span>
-            <span className="font-semibold text-ink">{row.complete}</span>
-          </div>
-        </div>
-      ))}
-    </div>
-  </div>
-);
-
 const Pricing = ({ asH1 = false }: { asH1?: boolean }) => {
   const TitleTag = asH1 ? 'h1' : 'h2';
   const location = useLocation();
@@ -152,7 +70,10 @@ const Pricing = ({ asH1 = false }: { asH1?: boolean }) => {
         'Tranziții și efecte vizuale',
         'Subtitrări și texte personalizate',
         'Sound design & efecte sonore',
+        'Durată clip editat: maxim 60 secunde',
+        'Drepturi de autor — poți folosi și sponsoriza conținutul oriunde',
         'O revizie gratuită / video',
+        'Suport WhatsApp și email, răspuns în 24h',
         'Livrare flexibilă comunicată în prealabil',
       ],
       buttonText: 'Începe colaborarea',
@@ -166,9 +87,11 @@ const Pricing = ({ asH1 = false }: { asH1?: boolean }) => {
       features: [
         <span key="all" className="font-semibold">Toate beneficiile din Start Smart</span>,
         'Preț redus per videoclip',
-        'Suport prioritar',
         'Feedback rapid pe materialele trimise',
+        'Durată clip editat: maxim 60 secunde',
+        'Drepturi de autor — poți folosi și sponsoriza conținutul oriunde',
         'O revizie gratuită / video',
+        'Suport WhatsApp și email, răspuns în 24h',
         'Livrare flexibilă comunicată în prealabil',
       ],
       buttonText: 'Cel mai popular',
@@ -182,9 +105,11 @@ const Pricing = ({ asH1 = false }: { asH1?: boolean }) => {
       features: [
         'Toate beneficiile anterioare',
         'Cel mai bun preț per videoclip',
-        'Suport prioritar și comunicare directă',
         'Plan de editare video personalizat',
+        'Durată clip editat: maxim 60 secunde',
+        'Drepturi de autor — poți folosi și sponsoriza conținutul oriunde',
         'O revizie gratuită / video',
+        'Suport WhatsApp și email, răspuns în 24h',
         'Livrare flexibilă comunicată în prealabil',
         'Raport lunar cu feedback și recomandări',
       ],
@@ -209,7 +134,9 @@ const Pricing = ({ asH1 = false }: { asH1?: boolean }) => {
         'Avatar UGC profesional inclus',
         'Voiceover profesional',
         'Script adaptat conținutului',
+        'Drepturi de autor — poți folosi și sponsoriza conținutul oriunde',
         'O revizie gratuită / video',
+        'Suport WhatsApp și email, răspuns în 24h',
         'Livrare flexibilă comunicată în prealabil',
       ],
       buttonText: 'Pachet complet',
@@ -227,9 +154,10 @@ const Pricing = ({ asH1 = false }: { asH1?: boolean }) => {
       features: [
         <span key="all" className="font-semibold">Toate beneficiile din Start Smart Complet</span>,
         'Preț redus per videoclip',
-        'Suport prioritar',
         'Plan de editare video personalizat',
+        'Drepturi de autor — poți folosi și sponsoriza conținutul oriunde',
         'O revizie gratuită / video',
+        'Suport WhatsApp și email, răspuns în 24h',
         'Livrare flexibilă comunicată în prealabil',
       ],
       buttonText: 'Cel mai popular complet',
@@ -247,9 +175,10 @@ const Pricing = ({ asH1 = false }: { asH1?: boolean }) => {
       features: [
         'Toate beneficiile anterioare',
         'Cel mai bun preț per videoclip',
-        'Suport prioritar și comunicare directă',
         'Strategie de conținut inclusă',
+        'Drepturi de autor — poți folosi și sponsoriza conținutul oriunde',
         'O revizie gratuită / video',
+        'Suport WhatsApp și email, răspuns în 24h',
         'Livrare flexibilă comunicată în prealabil',
         'Analiză performanță lunară',
       ],
@@ -531,9 +460,6 @@ const Pricing = ({ asH1 = false }: { asH1?: boolean }) => {
             </ul>
           </div>
         </div>
-
-        {/* Always-present comparison table */}
-        <PriceTable />
 
         {/* Custom offer CTA */}
         <div className="mt-12 flex flex-col sm:flex-row sm:items-center justify-between gap-6 bg-paper border border-paper-line rounded-frame p-6 md:p-8">
