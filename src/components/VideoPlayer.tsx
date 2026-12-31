@@ -7,10 +7,17 @@ export const CLOUDINARY_VIDEO_URL =
 export const CLOUDINARY_POSTER_URL =
   'https://res.cloudinary.com/daxjtytdu/video/upload/so_2,f_jpg,q_auto,w_720/v1788943646/vison2_lcm5yw.jpg';
 
+export const CONFIDENTIAL_VIDEO_URL =
+  'https://res.cloudinary.com/daxjtytdu/video/upload/v1798681405/VisionEdit-Confidential-4K_czfkih.mp4';
+
+export const CONFIDENTIAL_POSTER_URL =
+  'https://res.cloudinary.com/daxjtytdu/video/upload/so_2.2,f_jpg,q_auto,w_720/v1798681405/VisionEdit-Confidential-4K_czfkih.jpg';
+
 interface VideoPlayerProps {
   src?: string;
   poster?: string;
   title?: string;
+  initialDuration?: number;
   className?: string;
   aspectClass?: string;
 }
@@ -26,6 +33,7 @@ export default function VideoPlayer({
   src = CLOUDINARY_VIDEO_URL,
   poster = CLOUDINARY_POSTER_URL,
   title = 'VisionEdit — Despre noi',
+  initialDuration = 57,
   className = '',
   aspectClass = 'aspect-[9/16]',
 }: VideoPlayerProps) {
@@ -37,8 +45,13 @@ export default function VideoPlayer({
   const [hasActivatedSound, setHasActivatedSound] = useState(false);
   const [isHoverPreview, setIsHoverPreview] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(57);
+  const [duration, setDuration] = useState(initialDuration);
   const [loadSrc, setLoadSrc] = useState(false);
+
+  // Sync initial duration if prop changes
+  useEffect(() => {
+    setDuration(initialDuration);
+  }, [initialDuration]);
 
   // Lazy-load video metadata when player enters viewport
   useEffect(() => {

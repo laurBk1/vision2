@@ -1,7 +1,10 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, Lock } from 'lucide-react';
-import VideoPlayer from './VideoPlayer';
+import VideoPlayer, {
+  CONFIDENTIAL_VIDEO_URL,
+  CONFIDENTIAL_POSTER_URL,
+} from './VideoPlayer';
 import Reveal from '../hooks/Reveal';
 
 const Portfolio = ({ asH1 = false }: { asH1?: boolean }) => {
@@ -23,29 +26,30 @@ const Portfolio = ({ asH1 = false }: { asH1?: boolean }) => {
     <section id="portfolio" className="bg-cinema cinema-grid text-white py-20 md:py-28 border-t border-white/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          {/* LEFT — Screening room custom video player (no floating stickers!) */}
           <Reveal className="lg:col-span-5 flex flex-col items-center lg:items-start">
             <div className="w-full max-w-[340px]">
               <VideoPlayer
-                title="VisionEdit — Despre noi"
+                src={CONFIDENTIAL_VIDEO_URL}
+                poster={CONFIDENTIAL_POSTER_URL}
+                title="VisionEdit — Portofoliu confidențial"
+                initialDuration={24}
                 aspectClass="aspect-[9/16]"
                 className="shadow-2xl"
               />
               <div className="mt-4 pt-3 border-t border-white/10 flex items-baseline justify-between gap-4">
                 <div>
-                  <p className="font-display font-semibold text-sm text-white">Despre noi</p>
+                  <p className="font-display font-semibold text-sm text-white">Portofoliu confidențial</p>
                   <p className="text-xs text-[#9DA4B2] mt-0.5">
-                    Transformăm viziunea ta în conținut video de impact
+                    De ce proiectele noastre rămân private
                   </p>
                 </div>
                 <span className="text-[11px] uppercase tracking-[0.12em] text-brand-amber shrink-0 tabular-nums">
-                  00:57
+                  00:24
                 </span>
               </div>
             </div>
           </Reveal>
 
-          {/* RIGHT — Editorial confidentiality statement & trust anchor */}
           <Reveal className="lg:col-span-7">
             <p className="eyebrow-dark mb-4 flex items-center gap-2">
               <Lock className="h-3.5 w-3.5 text-brand-amber" />
@@ -72,7 +76,6 @@ const Portfolio = ({ asH1 = false }: { asH1?: boolean }) => {
               </p>
             </div>
 
-            {/* Clean architectural metric row */}
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 py-7 border-y border-white/10 mb-10 items-center">
               <div className="sm:col-span-4">
                 <div className="font-display text-5xl font-bold tabular-nums text-brand-blue leading-none">
@@ -92,7 +95,6 @@ const Portfolio = ({ asH1 = false }: { asH1?: boolean }) => {
               </div>
             </div>
 
-            {/* Action block — working Link routes (fixes dead button on /portfolio/) */}
             <div className="space-y-4">
               <div>
                 <h3 className="font-display text-xl font-bold text-white">
